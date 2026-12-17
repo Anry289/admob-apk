@@ -200,27 +200,26 @@
           box-shadow: 0 0 18px rgba(56,189,248,0.9), 0 0 36px rgba(16,185,129,0.55) !important;
         }
       </style>
-      <div id="onlineMusicBox" style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.4);box-shadow:0 0 15px rgba(56,189,248,0.15);">
-        <div style="font-weight:700;color:#38bdf8;margin-bottom:8px;font-size:14px;">💿 Pemutar Musik Online MP3 (Jernih &amp; Full Lagu)</div>
+      <div id="onlineMusicBox" style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.4);box-shadow:0 0 15px rgba(56,189,248,0.15);">
+        <div style="font-weight:700;color:#38bdf8;margin-bottom:8px;font-size:14px;">🇮🇩 Musik Online Indonesia (MP3 Jernih)</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          <button type="button" onclick="loadOnlineMusic('trending','','Trending')" style="padding:6px 10px;border:none;border-radius:8px;background:#f59e0b;color:#111;font-size:12px;font-weight:700;">🔥 Trending</button>
-          <button type="button" onclick="loadOnlineMusic('genre','Pop','Pop')" style="padding:6px 10px;border:none;border-radius:8px;background:#3b82f6;color:#fff;font-size:12px;font-weight:600;">🎵 Pop</button>
-          <button type="button" onclick="loadOnlineMusic('genre','Electronic','DJ / Remix')" style="padding:6px 10px;border:none;border-radius:8px;background:#8b5cf6;color:#fff;font-size:12px;font-weight:600;">🎧 DJ / EDM</button>
-          <button type="button" onclick="loadOnlineMusic('search','reggae','Reggae')" style="padding:6px 10px;border:none;border-radius:8px;background:#10b981;color:#fff;font-size:12px;font-weight:600;">🌴 Reggae</button>
-          <button type="button" onclick="loadOnlineMusic('search','lofi chill','Lo-Fi Chill')" style="padding:6px 10px;border:none;border-radius:8px;background:#06b6d4;color:#111;font-size:12px;font-weight:600;">☕ Lo-Fi</button>
-          <button type="button" onclick="loadOnlineMusic('genre','Rock','Rock')" style="padding:6px 10px;border:none;border-radius:8px;background:#ef4444;color:#fff;font-size:12px;font-weight:600;">🎸 Rock</button>
-          <button type="button" onclick="loadOnlineMusic('search','instrumental piano','Instrumental')" style="padding:6px 10px;border:none;border-radius:8px;background:#ec4899;color:#fff;font-size:12px;font-weight:600;">🎹 Instrumental</button>
+          <button type="button" onclick="loadPresetIndo('pop')" style="padding:6px 10px;border:none;border-radius:8px;background:#10b981;color:#fff;font-size:12px;font-weight:700;">🇮🇩 Pop Indo</button>
+          <button type="button" onclick="loadPresetIndo('reggae')" style="padding:6px 10px;border:none;border-radius:8px;background:#22c55e;color:#0f172a;font-size:12px;font-weight:700;">🌴 Reggae Indo</button>
+          <button type="button" onclick="loadPresetIndo('koplo')" style="padding:6px 10px;border:none;border-radius:8px;background:#f59e0b;color:#111;font-size:12px;font-weight:700;">💃 Koplo / Dangdut</button>
+          <button type="button" onclick="loadPresetIndo('dj')" style="padding:6px 10px;border:none;border-radius:8px;background:#8b5cf6;color:#fff;font-size:12px;font-weight:600;">🎧 DJ Viral Indo</button>
+          <button type="button" onclick="loadPresetIndo('melayu')" style="padding:6px 10px;border:none;border-radius:8px;background:#3b82f6;color:#fff;font-size:12px;font-weight:600;">🎸 Slowrock / Melayu</button>
+          <button type="button" onclick="loadOnlineMusic('trending','','Global Trending')" style="padding:6px 10px;border:none;border-radius:8px;background:#475569;color:#fff;font-size:12px;font-weight:600;">🌍 Global</button>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="onlineQuery" type="text" placeholder="Cari lagu/artis/genre (misal: reggae, dj, chill)..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:13px;" />
+          <input id="onlineQuery" type="text" placeholder="Cari judul/genre (misal: koplo, reggae indonesia, galau)..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:13px;" />
           <button type="button" onclick="searchOnlineInput()" style="padding:8px 12px;border:none;border-radius:8px;background:#38bdf8;color:#0f172a;font-weight:700;font-size:13px;">Cari</button>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="onlineCustomUrl" type="text" placeholder="Atau tempel link file MP3 langsung (https://...mp3)" style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:12px;" />
+          <input id="onlineCustomUrl" type="text" placeholder="Tempel link langsung file .mp3 (bukan link Spotify)" style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:12px;" />
           <button type="button" onclick="playCustomStreamUrl()" style="padding:8px 10px;border:none;border-radius:8px;background:#22c55e;color:#0f172a;font-weight:700;font-size:12px;">▶ Putar</button>
         </div>
-        <div id="onlineStatus" style="font-size:12px;color:#94a3b8;margin-bottom:6px;">Pilih kategori di atas untuk memuat lagu MP3 jernih.</div>
-        <div id="onlineResults" style="max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="onlineStatus" style="font-size:12px;color:#94a3b8;margin-bottom:6px;">Memuat lagu Indonesia otomatis...</div>
+        <div id="onlineResults" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
       </div>
       <input id="musicSearch" type="text" placeholder="Cari judul lagu..." oninput="renderPlaylist()" />
     <div id="playlistWrap" class="playlist"></div>
@@ -712,6 +711,14 @@
     const APP_TAG = "PemutarMusikApp";
     let onlineActionCount = 0;
 
+    const INDO_PRESETS = {
+      pop: { label: "Pop Indonesia", queries: ["pop indonesia", "lagu indonesia", "galau indonesia"] },
+      reggae: { label: "Reggae Indonesia", queries: ["reggae indonesia", "ska indonesia", "reggae cover"] },
+      koplo: { label: "Dangdut / Koplo", queries: ["dangdut koplo", "koplo indonesia", "dangdut indonesia"] },
+      dj: { label: "DJ Viral Indo", queries: ["dj indonesia", "remix indonesia", "dj viral indonesia"] },
+      melayu: { label: "Slowrock / Melayu", queries: ["slowrock indonesia", "melayu indonesia", "rock indonesia"] }
+    };
+
     function fmtDur(sec) {
       sec = Math.max(0, Math.floor(sec || 0));
       const m = Math.floor(sec / 60);
@@ -719,62 +726,93 @@
       return m + ":" + (s < 10 ? "0" + s : s);
     }
 
+    function renderOnlineTracks(list, label) {
+      const stEl = document.getElementById("onlineStatus");
+      const resEl = document.getElementById("onlineResults");
+      resEl.innerHTML = "";
+      if (!list.length) {
+        stEl.textContent = "Lagu '" + label + "' belum ditemukan. Coba ketuk tombol Pop Indo / Koplo / DJ Viral di atas.";
+        return;
+      }
+      stEl.textContent = "Ditemukan " + list.length + " lagu MP3 (" + label + "):";
+      list.slice(0, 20).forEach(tr => {
+        const streamUrl = AUDIUS_API + "/tracks/" + encodeURIComponent(tr.id) + "/stream?app_name=" + APP_TAG;
+        const artist = (tr.user && tr.user.name) ? tr.user.name : "Artis";
+        const title = tr.title || "Lagu Indonesia";
+        const fullTitle = title + " - " + artist;
+
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:8px;background:#1e293b;border:1px solid #334155;";
+
+        const info = document.createElement("div");
+        info.style.cssText = "flex:1;min-width:0;";
+        const nm = document.createElement("div");
+        nm.style.cssText = "font-size:13px;font-weight:600;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+        nm.textContent = title;
+        const sub = document.createElement("div");
+        sub.style.cssText = "font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+        sub.textContent = artist + " • " + fmtDur(tr.duration);
+        info.appendChild(nm);
+        info.appendChild(sub);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "▶ Putar";
+        btn.style.cssText = "padding:6px 10px;border:none;border-radius:6px;background:#38bdf8;color:#0f172a;font-weight:700;font-size:12px;flex-shrink:0;";
+        btn.onclick = () => addAndPlayOnline(fullTitle, streamUrl);
+
+        row.appendChild(info);
+        row.appendChild(btn);
+        resEl.appendChild(row);
+      });
+    }
+
+    async function loadPresetIndo(key) {
+      const cfg = INDO_PRESETS[key] || INDO_PRESETS.pop;
+      const stEl = document.getElementById("onlineStatus");
+      const resEl = document.getElementById("onlineResults");
+      stEl.textContent = "Otomatis mencari " + cfg.label + "...";
+      resEl.innerHTML = "";
+      try {
+        const reqs = cfg.queries.map(q =>
+          fetch(AUDIUS_API + "/tracks/search?query=" + encodeURIComponent(q) + "&app_name=" + APP_TAG + "&limit=10")
+            .then(r => r.ok ? r.json() : { data: [] })
+            .catch(() => ({ data: [] }))
+        );
+        const resList = await Promise.all(reqs);
+        const seen = new Set();
+        const combined = [];
+        for (const r of resList) {
+          for (const t of (r.data || [])) {
+            if (t && t.id && t.is_streamable !== false && !seen.has(t.id)) {
+              seen.add(t.id);
+              combined.push(t);
+            }
+          }
+        }
+        renderOnlineTracks(combined, cfg.label);
+      } catch (e) {
+        stEl.textContent = "Gagal memuat lagu Indonesia: cek koneksi internet HP.";
+      }
+    }
+
     async function loadOnlineMusic(mode, val, label) {
       const stEl = document.getElementById("onlineStatus");
       const resEl = document.getElementById("onlineResults");
-      stEl.textContent = "Memuat lagu MP3 " + label + "...";
+      stEl.textContent = "Mencari " + label + "...";
       resEl.innerHTML = "";
       try {
         let endpoint = "";
         if (mode === "trending") {
           endpoint = AUDIUS_API + "/tracks/trending?app_name=" + APP_TAG + "&limit=16";
-        } else if (mode === "genre") {
-          endpoint = AUDIUS_API + "/tracks/trending?genre=" + encodeURIComponent(val) + "&app_name=" + APP_TAG + "&limit=16";
         } else {
-          endpoint = AUDIUS_API + "/tracks/search?query=" + encodeURIComponent(val) + "&app_name=" + APP_TAG + "&limit=16";
+          endpoint = AUDIUS_API + "/tracks/search?query=" + encodeURIComponent(val) + "&app_name=" + APP_TAG + "&limit=18";
         }
-
         const res = await fetch(endpoint);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        let list = (json.data || []).filter(t => t && t.id && t.is_streamable !== false);
-
-        if (!list.length) {
-          stEl.textContent = "Lagu untuk '" + label + "' belum ditemukan. Coba kata kunci lain (misal: reggae, dj, pop).";
-          return;
-        }
-
-        stEl.textContent = "Ditemukan " + list.length + " lagu MP3 jernih (" + label + "):";
-        list.forEach(tr => {
-          const streamUrl = AUDIUS_API + "/tracks/" + encodeURIComponent(tr.id) + "/stream?app_name=" + APP_TAG;
-          const artist = (tr.user && tr.user.name) ? tr.user.name : "Artis";
-          const title = tr.title || "Lagu Online";
-          const fullTitle = title + " - " + artist;
-
-          const row = document.createElement("div");
-          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:8px;background:#1e293b;border:1px solid #334155;";
-
-          const info = document.createElement("div");
-          info.style.cssText = "flex:1;min-width:0;";
-          const nm = document.createElement("div");
-          nm.style.cssText = "font-size:13px;font-weight:600;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
-          nm.textContent = title;
-          const sub = document.createElement("div");
-          sub.style.cssText = "font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
-          sub.textContent = artist + " • " + fmtDur(tr.duration);
-          info.appendChild(nm);
-          info.appendChild(sub);
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.textContent = "▶ Putar";
-          btn.style.cssText = "padding:6px 10px;border:none;border-radius:6px;background:#38bdf8;color:#0f172a;font-weight:700;font-size:12px;flex-shrink:0;";
-          btn.onclick = () => addAndPlayOnline(fullTitle, streamUrl);
-
-          row.appendChild(info);
-          row.appendChild(btn);
-          resEl.appendChild(row);
-        });
+        const list = (json.data || []).filter(t => t && t.id && t.is_streamable !== false);
+        renderOnlineTracks(list, label);
       } catch (err) {
         stEl.textContent = "Gagal memuat lagu: pastikan internet aktif.";
       }
@@ -783,13 +821,21 @@
     function searchOnlineInput() {
       const q = (document.getElementById("onlineQuery").value || "").trim();
       if (!q) return;
+      if (q.includes("spotify.com")) {
+        document.getElementById("onlineStatus").textContent = "Link Spotify tidak bisa dicari/diputar karena terenkripsi. Ketik kata kunci lagu (misal: reggae indonesia).";
+        return;
+      }
       loadOnlineMusic("search", q, q);
     }
 
     function playCustomStreamUrl() {
       const u = (document.getElementById("onlineCustomUrl").value || "").trim();
+      if (u.includes("spotify.com")) {
+        document.getElementById("onlineStatus").textContent = "Link Spotify tidak bisa diputar di pemutar MP3 (terkunci DRM). Gunakan link file .mp3 langsung.";
+        return;
+      }
       if (!u.startsWith("http")) {
-        document.getElementById("onlineStatus").textContent = "Masukkan URL valid diawali https:// atau http://";
+        document.getElementById("onlineStatus").textContent = "Masukkan URL file MP3 valid diawali https://";
         return;
       }
       addAndPlayOnline("MP3 Online", u);
@@ -798,7 +844,7 @@
     function addAndPlayOnline(name, url) {
       let idx = playlist.findIndex(t => t.url === url);
       if (idx === -1) {
-        playlist.push({ name: "💿 " + name, url: url });
+        playlist.push({ name: "🇮🇩 " + name, url: url });
         idx = playlist.length - 1;
         if (typeof renderPlaylist === "function") renderPlaylist();
       }
@@ -808,6 +854,10 @@
         window.AdMobApp.tampilkanInterstitialJeda();
       }
     }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadPresetIndo("pop");
+    });
   </script>
 </body>
 </html>
