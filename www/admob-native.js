@@ -1,7 +1,7 @@
 (function () {
   const ADMOB_CONFIG = {
-    bannerId: "ca-app-pub-3940256099942544/9214589741",
-    interstitialId: "ca-app-pub-3940256099942544/1033173712",
+    bannerId: "ca-app-pub-3756356853207336/2258873260",
+    interstitialId: "ca-app-pub-3756356853207336/2810225967",
     cooldownMs: 60000
   };
 
@@ -20,7 +20,7 @@
     const AdMob = getAdMob();
     if (!AdMob) return;
     try {
-      await AdMob.initialize({ initializeForTesting: true });
+      await AdMob.initialize({ initializeForTesting: false });
       await AdMob.showBanner({
         adId: ADMOB_CONFIG.bannerId,
         adSize: "ADAPTIVE_BANNER",
