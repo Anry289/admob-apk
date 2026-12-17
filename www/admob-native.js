@@ -1,7 +1,7 @@
 (function () {
   const ADMOB_CONFIG = {
-    bannerId: "ca-app-pub-3756356853207336/6318758968",
-    interstitialId: "ca-app-pub-3756356853207336/6198651108",
+    bannerId: "ca-app-pub-3756356853207336/2258873260",
+    interstitialId: "ca-app-pub-3756356853207336/2810225967",
     cooldownMs: 60000
   };
 
