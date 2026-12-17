@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Aplikasi AdMob</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; margin: 0; padding-bottom: 80px; }
+    .card { background: #1e293b; border-radius: 16px; padding: 18px; max-width: 440px; margin: 0 auto; }
+    h2 { color: #38bdf8; margin-top: 0; }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-top: 12px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    button { padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; color: #fff; }
+    .green { background: #16a34a; } .orange { background: #d97706; }
+    .blue { background: #0284c7; } .gray { background: #475569; }
+    #status { margin-top: 14px; font-size: 13px; color: #fde047; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Menu Kode Iklan AdMob</h2>
+    <label>Banner Ad Unit ID</label>
+    <input id="bannerId" placeholder="ca-app-pub-..." />
+    <label>Interstitial Ad Unit ID</label>
+    <input id="interId" placeholder="ca-app-pub-..." />
+
+    <div class="grid">
+      <button class="green" onclick="simpanId()">Simpan ID</button>
+      <button class="orange" onclick="isiTest()">Isi ID Test Resmi</button>
+      <button class="blue" onclick="tesBanner()">Tes Banner Asli</button>
+      <button class="gray" onclick="tesInter()">Tes Interstitial</button>
+    </div>
+    <div id="status">Mengecek lingkungan...</div>
+  </div>
+
+  <script src="admob-native.js"></script>
+  <script>
+    const bannerEl = document.getElementById("bannerId");
+    const interEl = document.getElementById("interId");
+    const statusEl = document.getElementById("status");
+
+    bannerEl.value = localStorage.getItem("admob_banner_id") || "ca-app-pub-3940256099942544/9214589741";
+    interEl.value = localStorage.getItem("admob_inter_id") || "ca-app-pub-3940256099942544/1033173712";
+
+    statusEl.textContent = window.AdMobNativeBridge.isNativeApk()
+      ? "Status: Berjalan di APK Native (SDK AdMob Siap)"
+      : "Status: Berjalan di Browser (Masih Mode Simulasi)";
+
+    function simpanId() {
+      localStorage.setItem("admob_banner_id", bannerEl.value.trim());
+      localStorage.setItem("admob_inter_id", interEl.value.trim());
+      statusEl.textContent = "ID tersimpan!";
+    }
+    function isiTest() {
+      bannerEl.value = "ca-app-pub-3940256099942544/9214589741";
+      interEl.value = "ca-app-pub-3940256099942544/1033173712";
+      simpanId();
+    }
+    function tesBanner() {
+      window.AdMobNativeBridge.tampilkanBannerAsli(bannerEl.value);
+    }
+    function tesInter() {
+      window.AdMobNativeBridge.tampilkanInterstitialAsli(interEl.value);
+    }
+  </script>
+</body>
+</html>
