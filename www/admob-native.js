@@ -1,87 +1,58 @@
 (function () {
-  const TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741";
-  const TEST_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712";
+  const ADMOB_CONFIG = {
+    bannerId: "ca-app-pub-3756356853207336/6318758968",
+    interstitialId: "ca-app-pub-3756356853207336/6198651108",
+    cooldownMs: 60000
+  };
 
-  function isNativeApk() {
+  let lastInterTime = 0;
+
+  function isNative() {
     return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   }
 
-  function getAdMobPlugin() {
+  function getAdMob() {
     return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.AdMob : null;
   }
 
-  async function initAdMobNative() {
-    if (!isNativeApk()) return false;
-    const AdMob = getAdMobPlugin();
-    if (!AdMob) return false;
-
+  async function initAdMob() {
+    if (!isNative()) return;
+    const AdMob = getAdMob();
+    if (!AdMob) return;
     try {
-      await AdMob.initialize({
-        initializeForTesting: true
-      });
-      return true;
-    } catch (e) {
-      console.error("Gagal init AdMob:", e);
-      return false;
-    }
-  }
-
-  async function tampilkanBannerAsli(unitId) {
-    const adId = (unitId || "").trim() || TEST_BANNER_ID;
-    const AdMob = getAdMobPlugin();
-    if (!isNativeApk() || !AdMob) {
-      alert("Mode Browser: Banner asli hanya jalan setelah dibuild jadi APK!");
-      return false;
-    }
-    try {
-      await initAdMobNative();
+      await AdMob.initialize({ initializeForTesting: false });
       await AdMob.showBanner({
-        adId: adId,
+        adId: ADMOB_CONFIG.bannerId,
         adSize: "ADAPTIVE_BANNER",
         position: "BOTTOM_CENTER",
         margin: 0,
-        isTesting: adId.includes("3940256099942544")
+        isTesting: ADMOB_CONFIG.bannerId.includes("3940256099942544")
       });
-      return true;
     } catch (e) {
-      alert("Gagal muat banner: " + (e.message || e));
-      return false;
+      console.log("Banner info:", e);
     }
   }
 
-  async function tampilkanInterstitialAsli(unitId) {
-    const adId = (unitId || "").trim() || TEST_INTERSTITIAL_ID;
-    const AdMob = getAdMobPlugin();
-    if (!isNativeApk() || !AdMob) {
-      alert("Mode Browser: Interstitial asli hanya jalan setelah dibuild jadi APK!");
-      return false;
-    }
+  async function tampilkanInterstitialJeda() {
+    if (!isNative()) return;
+    const AdMob = getAdMob();
+    if (!AdMob) return;
+
+    const now = Date.now();
+    if (now - lastInterTime < ADMOB_CONFIG.cooldownMs) return;
+
     try {
-      await initAdMobNative();
       await AdMob.prepareInterstitial({
-        adId: adId,
-        isTesting: adId.includes("3940256099942544")
+        adId: ADMOB_CONFIG.interstitialId,
+        isTesting: ADMOB_CONFIG.interstitialId.includes("3940256099942544")
       });
       await AdMob.showInterstitial();
-      return true;
+      lastInterTime = Date.now();
     } catch (e) {
-      alert("Gagal muat interstitial: " + (e.message || e));
-      return false;
+      console.log("Interstitial info:", e);
     }
   }
 
-  window.AdMobNativeBridge = {
-    isNativeApk,
-    initAdMobNative,
-    tampilkanBannerAsli,
-    tampilkanInterstitialAsli
-  };
-
-  // Otomatis inisialisasi & tampilkan banner saat APK dibuka
-  document.addEventListener("DOMContentLoaded", async () => {
-    if (isNativeApk()) {
-      const savedBanner = localStorage.getItem("admob_banner_id") || TEST_BANNER_ID;
-      await tampilkanBannerAsli(savedBanner);
-    }
-  });
+  window.AdMobApp = { tampilkanInterstitialJeda };
+  document.addEventListener("DOMContentLoaded", initAdMob);
 })();

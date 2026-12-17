@@ -3,66 +3,681 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Aplikasi AdMob</title>
+  <title>Alat Bantu & Musik</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; margin: 0; padding-bottom: 80px; }
-    .card { background: #1e293b; border-radius: 16px; padding: 18px; max-width: 440px; margin: 0 auto; }
-    h2 { color: #38bdf8; margin-top: 0; }
-    label { display: block; font-size: 13px; color: #94a3b8; margin-top: 12px; }
-    input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; margin-top: 4px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-    button { padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; color: #fff; }
-    .green { background: #16a34a; } .orange { background: #d97706; }
-    .blue { background: #0284c7; } .gray { background: #475569; }
-    #status { margin-top: 14px; font-size: 13px; color: #fde047; text-align: center; }
+    :root {
+      --bg: #0f172a; --card: #1e293b; --input: #0b1120;
+      --border: #334155; --accent: #38bdf8; --green: #22c55e;
+      --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      padding: 16px 14px 96px; /* ruang aman di atas banner AdMob */
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 480px; margin: 0 auto 12px;
+    }
+    header h1 { font-size: 20px; margin: 0; color: var(--accent); }
+    .info-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+    }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      max-width: 480px; margin: 0 auto 14px; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 1 0 auto; background: var(--card); color: var(--muted);
+      border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .panel {
+      display: none; max-width: 480px; margin: 0 auto;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+    }
+    .panel.active { display: block; }
+    h2 { font-size: 16px; margin: 0 0 12px; color: #e2e8f0; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--input);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    .btn {
+      width: 100%; margin-top: 12px; padding: 12px; border: none;
+      border-radius: 10px; background: var(--accent); color: #082f49;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-sm { padding: 8px 12px; width: auto; margin-top: 0; font-size: 12px; }
+    .result-box {
+      margin-top: 12px; padding: 12px; border-radius: 10px;
+      background: var(--input); border: 1px dashed var(--border);
+      font-size: 15px; font-weight: 700; color: #4ade80; word-break: break-word;
+    }
+
+    /* PEMUTAR MUSIK OFFLINE */
+    .player-card {
+      background: linear-gradient(145deg, #0b1120, #172554);
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      margin-bottom: 14px; text-align: center;
+    }
+    .disc {
+      width: 68px; height: 68px; margin: 0 auto 10px; border-radius: 50%;
+      background: radial-gradient(circle, #0f172a 22%, #38bdf8 24%, #0284c7 60%, #0f172a 64%);
+      border: 2px solid #7dd3fc; display: flex; align-items: center; justify-content: center;
+    }
+    .disc.spin { animation: spin 5s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .track-title {
+      font-size: 15px; font-weight: 700; color: #f8fafc;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .track-status { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .seek-wrap { margin: 12px 0 6px; }
+    .seek-wrap input[type="range"] {
+      padding: 0; height: 6px; accent-color: var(--accent); background: #334155;
+    }
+    .time-row {
+      display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
+    }
+    .controls {
+      display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 10px;
+    }
+    .ctrl-btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid var(--border);
+      border-radius: 50%; width: 44px; height: 44px; font-size: 16px; cursor: pointer;
+    }
+    .ctrl-btn.play {
+      background: var(--accent); color: #082f49; width: 54px; height: 54px;
+      font-size: 20px; font-weight: bold; border-color: var(--accent);
+    }
+    .ctrl-btn.mode-on { border-color: var(--green); color: var(--green); }
+    .pick-label {
+      display: block; text-align: center; background: var(--green); color: #052e16;
+      font-weight: 700; font-size: 14px; padding: 12px; border-radius: 10px;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .playlist { max-height: 250px; overflow-y: auto; margin-top: 10px; }
+    .song-row {
+      display: flex; align-items: center; gap: 8px; padding: 10px;
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 7px; cursor: pointer;
+    }
+    .song-row.playing { border-color: var(--accent); background: #0c2340; }
+    .song-name {
+      flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .del-btn {
+      background: #ef4444; color: #fff; border: none; border-radius: 8px;
+      padding: 6px 10px; font-size: 11px; cursor: pointer;
+    }
+
+    /* KALKULATOR */
+    .calc-display {
+      width: 100%; text-align: right; font-size: 24px; font-weight: 700;
+      padding: 12px; background: var(--input); border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 10px; min-height: 52px; overflow-x: auto;
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .ckey {
+      padding: 13px 0; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .ckey.op { background: #1e3a5f; color: #7dd3fc; }
+    .ckey.eq { background: var(--green); color: #052e16; grid-column: span 2; }
+
+    /* CATATAN */
+    .note-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--input); padding: 10px 12px; border-radius: 10px;
+      margin-top: 8px; border: 1px solid var(--border);
+    }
+    .note-text { font-size: 14px; flex: 1; word-break: break-word; }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      justify-content: center; align-items: center; padding: 18px; z-index: 99;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; max-width: 420px; width: 100%; font-size: 13px; line-height: 1.5; color: #cbd5e1;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Menu Kode Iklan AdMob</h2>
-    <label>Banner Ad Unit ID</label>
-    <input id="bannerId" placeholder="ca-app-pub-..." />
-    <label>Interstitial Ad Unit ID</label>
-    <input id="interId" placeholder="ca-app-pub-..." />
+  <header>
+    <h1>Alat Bantu</h1>
+    <button class="info-btn" onclick="togglePrivacy(true)">Privasi</button>
+  </header>
 
-    <div class="grid">
-      <button class="green" onclick="simpanId()">Simpan ID</button>
-      <button class="orange" onclick="isiTest()">Isi ID Test Resmi</button>
-      <button class="blue" onclick="tesBanner()">Tes Banner Asli</button>
-      <button class="gray" onclick="tesInter()">Tes Interstitial</button>
+  <nav class="tabs">
+    <button class="tab active" onclick="openTab('music', this)">🎵 Musik</button>
+    <button class="tab" onclick="openTab('calc', this)">🧮 Hitung</button>
+    <button class="tab" onclick="openTab('conv', this)">📏 Konversi</button>
+    <button class="tab" onclick="openTab('gen', this)">🔢 Generator</button>
+    <button class="tab" onclick="openTab('note', this)">📝 Catatan</button>
+  </nav>
+
+  <!-- TAB 1: PEMUTAR MUSIK OFFLINE -->
+  <section id="tab-music" class="panel active">
+    <div class="player-card">
+      <div id="musicDisc" class="disc"></div>
+      <div id="trackTitle" class="track-title">Belum ada lagu dipilih</div>
+      <div id="trackStatus" class="track-status">Pilih file MP3/Audio dari HP Anda</div>
+
+      <div class="seek-wrap">
+        <input id="seekBar" type="range" min="0" max="100" value="0" oninput="seekAudio(this.value)" />
+        <div class="time-row">
+          <span id="curTime">00:00</span>
+          <span id="durTime">00:00</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="shuffleBtn" class="ctrl-btn" title="Acak" onclick="toggleShuffle()">🔀</button>
+        <button class="ctrl-btn" title="Sebelumnya" onclick="prevTrack()">⏮</button>
+        <button id="playBtn" class="ctrl-btn play" title="Putar/Jeda" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" title="Berikutnya" onclick="nextTrack()">⏭</button>
+        <button id="repeatBtn" class="ctrl-btn" title="Ulang" onclick="toggleRepeat()">🔁</button>
+      </div>
     </div>
-    <div id="status">Mengecek lingkungan...</div>
+
+    <label class="pick-label" for="audioPicker">+ Tambah Lagu dari Penyimpanan HP</label>
+    <input id="audioPicker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple style="display:none" onchange="handleFiles(this.files)" />
+
+    <input id="musicSearch" type="text" placeholder="Cari judul lagu..." oninput="renderPlaylist()" />
+    <div id="playlistWrap" class="playlist"></div>
+    <audio id="audioEl" preload="metadata"></audio>
+  </section>
+
+  <!-- TAB 2: KALKULATOR & DISKON -->
+  <section id="tab-calc" class="panel">
+    <h2>Kalkulator Cepat</h2>
+    <div id="calcDisp" class="calc-display">0</div>
+    <div class="calc-grid">
+      <button class="ckey op" onclick="cClear()">C</button>
+      <button class="ckey op" onclick="cDel()">⌫</button>
+      <button class="ckey op" onclick="cAdd('%')">%</button>
+      <button class="ckey op" onclick="cAdd('/')">÷</button>
+      <button class="ckey" onclick="cAdd('7')">7</button>
+      <button class="ckey" onclick="cAdd('8')">8</button>
+      <button class="ckey" onclick="cAdd('9')">9</button>
+      <button class="ckey op" onclick="cAdd('*')">×</button>
+      <button class="ckey" onclick="cAdd('4')">4</button>
+      <button class="ckey" onclick="cAdd('5')">5</button>
+      <button class="ckey" onclick="cAdd('6')">6</button>
+      <button class="ckey op" onclick="cAdd('-')">−</button>
+      <button class="ckey" onclick="cAdd('1')">1</button>
+      <button class="ckey" onclick="cAdd('2')">2</button>
+      <button class="ckey" onclick="cAdd('3')">3</button>
+      <button class="ckey op" onclick="cAdd('+')">+</button>
+      <button class="ckey" onclick="cAdd('0')">0</button>
+      <button class="ckey" onclick="cAdd('.')">.</button>
+      <button class="ckey eq" onclick="cEq()">=</button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+    <h2>Hitung Diskon Belanja</h2>
+    <label>Harga Awal (Rp)</label>
+    <input id="hargaAwal" type="number" placeholder="Contoh: 150000" />
+    <label>Diskon (%)</label>
+    <input id="persenDiskon" type="number" placeholder="Contoh: 25" />
+    <button class="btn" onclick="hitungDiskon()">Hitung Harga Akhir</button>
+    <div id="hasilDiskon" class="result-box" style="display:none"></div>
+  </section>
+
+  <!-- TAB 3: KONVERSI SATUAN -->
+  <section id="tab-conv" class="panel">
+    <h2>Konversi Satuan</h2>
+    <label>Kategori</label>
+    <select id="convCat" onchange="updateConvUnits()">
+      <option value="panjang">Panjang (mm, cm, m, km, inci)</option>
+      <option value="berat">Berat (g, ons, kg, pon)</option>
+      <option value="suhu">Suhu (°C, °F, K)</option>
+      <option value="data">Ukuran Data (KB, MB, GB, TB)</option>
+    </select>
+    <label>Nilai</label>
+    <input id="convVal" type="number" value="1" oninput="doConvert()" />
+    <label>Dari</label>
+    <select id="convFrom" onchange="doConvert()"></select>
+    <label>Ke</label>
+    <select id="convTo" onchange="doConvert()"></select>
+    <div id="convResult" class="result-box">Hasil: -</div>
+  </section>
+
+  <!-- TAB 4: GENERATOR -->
+  <section id="tab-gen" class="panel">
+    <h2>Generator 5 Angka & Password</h2>
+    <label>Pilih Jenis</label>
+    <select id="genType">
+      <option value="pin5">Kode 5 Angka (00000 - 99999)</option>
+      <option value="pin6">Kode 6 Angka (000000 - 999999)</option>
+      <option value="pass12">Password Kuat (12 Karakter)</option>
+    </select>
+    <label>Jumlah Hasil</label>
+    <input id="genCount" type="number" value="5" min="1" max="50" />
+    <button class="btn" onclick="runGenerator()">Buat Sekarang</button>
+    <div id="genResult" class="result-box" style="display:none"></div>
+    <button id="copyGenBtn" class="btn btn-green btn-sm" style="display:none;margin-top:8px" onclick="copyGen()">Salin Hasil</button>
+  </section>
+
+  <!-- TAB 5: CATATAN CEPAT -->
+  <section id="tab-note" class="panel">
+    <h2>Catatan Cepat (Offline)</h2>
+    <textarea id="noteInput" rows="3" placeholder="Tulis catatan atau daftar belanja..."></textarea>
+    <button class="btn" onclick="addNote()">Simpan Catatan</button>
+    <div id="noteList" style="margin-top:12px"></div>
+  </section>
+
+  <!-- MODAL PRIVASI -->
+  <div id="privacyModal" class="modal-bg" onclick="if(event.target===this)togglePrivacy(false)">
+    <div class="modal-card">
+      <h2 style="margin-top:0">Kebijakan Privasi Singkat</h2>
+      <p>Aplikasi <b>Alat Bantu</b> berjalan secara offline. File musik dan catatan yang Anda tambahkan disimpan hanya di perangkat Anda sendiri dan tidak pernah diunggah ke server mana pun.</p>
+      <p>Aplikasi ini menggunakan <b>Google AdMob</b> untuk menampilkan iklan guna mendukung pengembangan aplikasi sesuai kebijakan privasi Google.</p>
+      <button class="btn" onclick="togglePrivacy(false)">Tutup</button>
+    </div>
   </div>
 
   <script src="admob-native.js"></script>
   <script>
-    const bannerEl = document.getElementById("bannerId");
-    const interEl = document.getElementById("interId");
-    const statusEl = document.getElementById("status");
+    // --- NAVIGASI TAB & PRIVASI ---
+    function openTab(name, el) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+    }
+    function togglePrivacy(show) {
+      document.getElementById("privacyModal").classList.toggle("open", show);
+    }
 
-    bannerEl.value = localStorage.getItem("admob_banner_id") || "ca-app-pub-3940256099942544/9214589741";
-    interEl.value = localStorage.getItem("admob_inter_id") || "ca-app-pub-3940256099942544/1033173712";
+    // Interstitial aman (tidak pernah dipanggil saat musik aktif)
+    let actionCounter = 0;
+    function trackSafeAction() {
+      actionCounter++;
+      if (!audioEl.paused) return;
+      if (actionCounter % 3 === 0 && window.AdMobApp) {
+        window.AdMobApp.tampilkanInterstitialJeda();
+      }
+    }
 
-    statusEl.textContent = window.AdMobNativeBridge.isNativeApk()
-      ? "Status: Berjalan di APK Native (SDK AdMob Siap)"
-      : "Status: Berjalan di Browser (Masih Mode Simulasi)";
+    // --- PEMUTAR MUSIK OFFLINE (IndexedDB + HTML5 Audio) ---
+    const audioEl = document.getElementById("audioEl");
+    const playBtn = document.getElementById("playBtn");
+    const musicDisc = document.getElementById("musicDisc");
+    const trackTitle = document.getElementById("trackTitle");
+    const trackStatus = document.getElementById("trackStatus");
+    const seekBar = document.getElementById("seekBar");
+    const curTimeEl = document.getElementById("curTime");
+    const durTimeEl = document.getElementById("durTime");
 
-    function simpanId() {
-      localStorage.setItem("admob_banner_id", bannerEl.value.trim());
-      localStorage.setItem("admob_inter_id", interEl.value.trim());
-      statusEl.textContent = "ID tersimpan!";
+    let playlist = [];
+    let currentIdx = -1;
+    let isShuffle = false;
+    let isRepeat = false;
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     }
-    function isiTest() {
-      bannerEl.value = "ca-app-pub-3940256099942544/9214589741";
-      interEl.value = "ca-app-pub-3940256099942544/1033173712";
-      simpanId();
+
+    function openMusicDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("AlatBantuMusicDB", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("tracks")) {
+            db.createObjectStore("tracks", { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
-    function tesBanner() {
-      window.AdMobNativeBridge.tampilkanBannerAsli(bannerEl.value);
+
+    async function loadSavedTracks() {
+      try {
+        const db = await openMusicDB();
+        const tx = db.transaction("tracks", "readonly");
+        const store = tx.objectStore("tracks");
+        const req = store.getAll();
+        req.onsuccess = () => {
+          playlist.forEach(t => URL.revokeObjectURL(t.url));
+          playlist = (req.result || []).map(item => ({
+            id: item.id,
+            name: item.name,
+            url: URL.createObjectURL(item.blob)
+          }));
+          renderPlaylist();
+          if (playlist.length > 0 && currentIdx === -1) {
+            trackTitle.textContent = playlist[0].name;
+            trackStatus.textContent = `${playlist.length} lagu tersimpan offline`;
+          }
+        };
+      } catch (e) {
+        console.log("DB load fallback:", e);
+      }
     }
-    function tesInter() {
-      window.AdMobNativeBridge.tampilkanInterstitialAsli(interEl.value);
+
+    async function handleFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const files = Array.from(fileList);
+      try {
+        const db = await openMusicDB();
+        for (const f of files) {
+          const cleanName = f.name.replace(/\.[^/.]+$/, "");
+          await new Promise((res, rej) => {
+            const tx = db.transaction("tracks", "readwrite");
+            tx.objectStore("tracks").add({ name: cleanName, blob: f });
+            tx.oncomplete = res;
+            tx.onerror = rej;
+          });
+        }
+        await loadSavedTracks();
+        if (currentIdx === -1 && playlist.length > 0) playIndex(0);
+      } catch (e) {
+        // Fallback ke memori jika penyimpanan penuh
+        files.forEach(f => {
+          playlist.push({ id: null, name: f.name.replace(/\.[^/.]+$/, ""), url: URL.createObjectURL(f) });
+        });
+        renderPlaylist();
+        if (currentIdx === -1 && playlist.length > 0) playIndex(0);
+      }
+      document.getElementById("audioPicker").value = "";
     }
+
+    async function deleteTrack(idx, ev) {
+      ev.stopPropagation();
+      const target = playlist[idx];
+      if (!target) return;
+      if (idx === currentIdx) {
+        audioEl.pause();
+        audioEl.src = "";
+        currentIdx = -1;
+        trackTitle.textContent = "Pilih lagu";
+        trackStatus.textContent = "Terjeda";
+        updatePlayUI(false);
+      } else if (idx < currentIdx) {
+        currentIdx--;
+      }
+      URL.revokeObjectURL(target.url);
+      if (target.id !== null) {
+        try {
+          const db = await openMusicDB();
+          const tx = db.transaction("tracks", "readwrite");
+          tx.objectStore("tracks").delete(target.id);
+        } catch {}
+      }
+      playlist.splice(idx, 1);
+      renderPlaylist();
+    }
+
+    function renderPlaylist() {
+      const wrap = document.getElementById("playlistWrap");
+      const q = (document.getElementById("musicSearch").value || "").toLowerCase();
+      wrap.innerHTML = "";
+      if (playlist.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "text-align:center;color:#94a3b8;font-size:13px;padding:16px 0;";
+        empty.textContent = "Daftar putar masih kosong. Ketuk tombol hijau di atas untuk menambahkan MP3/audio.";
+        wrap.appendChild(empty);
+        return;
+      }
+      playlist.forEach((t, idx) => {
+        if (q && !t.name.toLowerCase().includes(q)) return;
+        const row = document.createElement("div");
+        row.className = "song-row" + (idx === currentIdx ? " playing" : "");
+        row.onclick = () => playIndex(idx);
+
+        const icon = document.createElement("span");
+        icon.textContent = idx === currentIdx ? "🔊" : "🎵";
+
+        const name = document.createElement("span");
+        name.className = "song-name";
+        name.textContent = t.name;
+
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "Hapus";
+        del.onclick = (e) => deleteTrack(idx, e);
+
+        row.appendChild(icon);
+        row.appendChild(name);
+        row.appendChild(del);
+        wrap.appendChild(row);
+      });
+    }
+
+    function updatePlayUI(playing) {
+      playBtn.textContent = playing ? "⏸" : "▶";
+      musicDisc.classList.toggle("spin", playing);
+    }
+
+    function playIndex(idx) {
+      if (idx < 0 || idx >= playlist.length) return;
+      currentIdx = idx;
+      const track = playlist[idx];
+      audioEl.src = track.url;
+      trackTitle.textContent = track.name;
+      trackStatus.textContent = `Lagu ${idx + 1} dari ${playlist.length}`;
+      audioEl.play().then(() => {
+        updatePlayUI(true);
+        if ("mediaSession" in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: track.name, artist: "Alat Bantu Musik Offline" });
+          navigator.mediaSession.setActionHandler("play", () => togglePlay());
+          navigator.mediaSession.setActionHandler("pause", () => togglePlay());
+          navigator.mediaSession.setActionHandler("previoustrack", () => prevTrack());
+          navigator.mediaSession.setActionHandler("nexttrack", () => nextTrack());
+        }
+      }).catch(() => {
+        trackStatus.textContent = "Gagal memutar file ini";
+        updatePlayUI(false);
+      });
+      renderPlaylist();
+    }
+
+    function togglePlay() {
+      if (playlist.length === 0) {
+        document.getElementById("audioPicker").click();
+        return;
+      }
+      if (currentIdx === -1) { playIndex(0); return; }
+      if (audioEl.paused) {
+        audioEl.play();
+        updatePlayUI(true);
+      } else {
+        audioEl.pause();
+        updatePlayUI(false);
+      }
+    }
+
+    function nextTrack() {
+      if (playlist.length === 0) return;
+      if (isShuffle && playlist.length > 1) {
+        let r;
+        do { r = Math.floor(Math.random() * playlist.length); } while (r === currentIdx);
+        playIndex(r);
+      } else {
+        playIndex((currentIdx + 1) % playlist.length);
+      }
+    }
+
+    function prevTrack() {
+      if (playlist.length === 0) return;
+      playIndex((currentIdx - 1 + playlist.length) % playlist.length);
+    }
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      document.getElementById("shuffleBtn").classList.toggle("mode-on", isShuffle);
+    }
+    function toggleRepeat() {
+      isRepeat = !isRepeat;
+      document.getElementById("repeatBtn").classList.toggle("mode-on", isRepeat);
+    }
+    function seekAudio(val) {
+      if (!isFinite(audioEl.duration)) return;
+      audioEl.currentTime = (val / 100) * audioEl.duration;
+    }
+
+    audioEl.addEventListener("timeupdate", () => {
+      curTimeEl.textContent = fmtTime(audioEl.currentTime);
+      durTimeEl.textContent = fmtTime(audioEl.duration);
+      if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+        seekBar.value = (audioEl.currentTime / audioEl.duration) * 100;
+      }
+    });
+    audioEl.addEventListener("ended", () => {
+      if (isRepeat) { audioEl.currentTime = 0; audioEl.play(); }
+      else { nextTrack(); }
+    });
+    audioEl.addEventListener("error", () => {
+      trackStatus.textContent = "Format audio tidak didukung perangkat";
+      updatePlayUI(false);
+    });
+    loadSavedTracks();
+
+    // --- KALKULATOR & DISKON ---
+    let calcExpr = "";
+    const disp = document.getElementById("calcDisp");
+    function cAdd(v) { calcExpr += v; disp.textContent = calcExpr; }
+    function cClear() { calcExpr = ""; disp.textContent = "0"; }
+    function cDel() { calcExpr = calcExpr.slice(0, -1); disp.textContent = calcExpr || "0"; }
+    function cEq() {
+      try {
+        if (!/^[0-9+\-*/.%() ]+$/.test(calcExpr)) return;
+        const res = Function('"use strict";return (' + calcExpr.replace(/%/g, "/100") + ')')();
+        calcExpr = String(Number.isFinite(res) ? +res.toFixed(6) : "Error");
+        disp.textContent = calcExpr;
+      } catch { disp.textContent = "Error"; calcExpr = ""; }
+    }
+    function hitungDiskon() {
+      const h = parseFloat(document.getElementById("hargaAwal").value);
+      const d = parseFloat(document.getElementById("persenDiskon").value);
+      const box = document.getElementById("hasilDiskon");
+      if (isNaN(h) || isNaN(d)) { alert("Isi harga dan diskon dengan angka."); return; }
+      const pot = h * (d / 100);
+      const akhir = h - pot;
+      box.style.display = "block";
+      box.textContent = `Bayar: Rp ${akhir.toLocaleString("id-ID")} (Hemat Rp ${pot.toLocaleString("id-ID")})`;
+      trackSafeAction();
+    }
+
+    // --- KONVERTER ---
+    const units = {
+      panjang: { mm: 0.001, cm: 0.01, m: 1, km: 1000, inci: 0.0254 },
+      berat: { g: 1, ons: 100, kg: 1000, pon: 453.592 },
+      suhu: { "°C": "c", "°F": "f", "K": "k" },
+      data: { KB: 1, MB: 1024, GB: 1048576, TB: 1073741824 }
+    };
+    function updateConvUnits() {
+      const cat = document.getElementById("convCat").value;
+      const keys = Object.keys(units[cat]);
+      const f = document.getElementById("convFrom");
+      const t = document.getElementById("convTo");
+      f.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join("");
+      t.innerHTML = keys.map((k, i) => `<option value="${k}" ${i===1?"selected":""}>${k}</option>`).join("");
+      doConvert();
+    }
+    function doConvert() {
+      const cat = document.getElementById("convCat").value;
+      const val = parseFloat(document.getElementById("convVal").value);
+      const f = document.getElementById("convFrom").value;
+      const t = document.getElementById("convTo").value;
+      const out = document.getElementById("convResult");
+      if (isNaN(val)) { out.textContent = "Hasil: -"; return; }
+      let res;
+      if (cat === "suhu") {
+        let c = f === "°C" ? val : (f === "°F" ? (val - 32) * 5/9 : val - 273.15);
+        res = t === "°C" ? c : (t === "°F" ? c * 9/5 + 32 : c + 273.15);
+      } else {
+        res = (val * units[cat][f]) / units[cat][t];
+      }
+      out.textContent = `Hasil: ${Number(res.toFixed(6))} ${t}`;
+    }
+    updateConvUnits();
+
+    // --- GENERATOR ---
+    function runGenerator() {
+      const type = document.getElementById("genType").value;
+      const count = Math.min(50, Math.max(1, parseInt(document.getElementById("genCount").value || "5", 10)));
+      const list = [];
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+      for (let i = 0; i < count; i++) {
+        if (type === "pin5") {
+          list.push(String(Math.floor(Math.random() * 100000)).padStart(5, "0"));
+        } else if (type === "pin6") {
+          list.push(String(Math.floor(Math.random() * 1000000)).padStart(6, "0"));
+        } else {
+          let p = "";
+          for (let j = 0; j < 12; j++) p += chars[Math.floor(Math.random() * chars.length)];
+          list.push(p);
+        }
+      }
+      const box = document.getElementById("genResult");
+      box.style.display = "block";
+      box.textContent = list.join("\n");
+      box.style.whiteSpace = "pre-line";
+      document.getElementById("copyGenBtn").style.display = "inline-block";
+      trackSafeAction();
+    }
+    function copyGen() {
+      const txt = document.getElementById("genResult").textContent;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => alert("Hasil disalin!"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+        alert("Hasil disalin!");
+      }
+    }
+
+    // --- CATATAN ---
+    let notes = JSON.parse(localStorage.getItem("alat_notes") || "[]");
+    function renderNotes() {
+      const wrap = document.getElementById("noteList");
+      wrap.innerHTML = "";
+      notes.forEach((n, idx) => {
+        const item = document.createElement("div");
+        item.className = "note-item";
+        const span = document.createElement("span");
+        span.className = "note-text";
+        span.textContent = n;
+        const btn = document.createElement("button");
+        btn.className = "del-btn";
+        btn.textContent = "Hapus";
+        btn.onclick = () => { notes.splice(idx, 1); saveNotes(); };
+        item.appendChild(span);
+        item.appendChild(btn);
+        wrap.appendChild(item);
+      });
+    }
+    function saveNotes() {
+      localStorage.setItem("alat_notes", JSON.stringify(notes));
+      renderNotes();
+    }
+    function addNote() {
+      const inp = document.getElementById("noteInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      notes.unshift(val);
+      inp.value = "";
+      saveNotes();
+      trackSafeAction();
+    }
+    renderNotes();
   </script>
 </body>
 </html>
