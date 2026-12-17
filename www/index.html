@@ -193,7 +193,30 @@
     <label class="pick-label" for="audioPicker">+ Tambah Lagu dari Penyimpanan HP</label>
     <input id="audioPicker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple style="display:none" onchange="handleFiles(this.files)" />
 
-    <input id="musicSearch" type="text" placeholder="Cari judul lagu..." oninput="renderPlaylist()" />
+    
+      <div id="onlineMusicBox" style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.3);">
+        <div style="font-weight:700;color:#38bdf8;margin-bottom:8px;font-size:14px;">🌐 Pemutar Musik Online (Radio &amp; Stream)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button type="button" onclick="loadOnlineMusic('country','ID','Indonesia')" style="padding:6px 10px;border:none;border-radius:8px;background:#10b981;color:#fff;font-size:12px;font-weight:600;">🇮🇩 Indonesia</button>
+          <button type="button" onclick="loadOnlineMusic('tag','pop','Pop')" style="padding:6px 10px;border:none;border-radius:8px;background:#3b82f6;color:#fff;font-size:12px;font-weight:600;">🎵 Pop</button>
+          <button type="button" onclick="loadOnlineMusic('tag','lofi','Lo-Fi')" style="padding:6px 10px;border:none;border-radius:8px;background:#8b5cf6;color:#fff;font-size:12px;font-weight:600;">🎧 Lo-Fi</button>
+          <button type="button" onclick="loadOnlineMusic('tag','jazz','Jazz')" style="padding:6px 10px;border:none;border-radius:8px;background:#f59e0b;color:#111;font-size:12px;font-weight:600;">🎷 Jazz</button>
+          <button type="button" onclick="loadOnlineMusic('tag','rock','Rock')" style="padding:6px 10px;border:none;border-radius:8px;background:#ef4444;color:#fff;font-size:12px;font-weight:600;">🎸 Rock</button>
+          <button type="button" onclick="loadOnlineMusic('tag','chill','Chill')" style="padding:6px 10px;border:none;border-radius:8px;background:#06b6d4;color:#111;font-size:12px;font-weight:600;">☕ Chill</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="onlineQuery" type="text" placeholder="Cari radio/genre (misal: Prambors, Dangdut, Anime)..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:13px;" />
+          <button type="button" onclick="searchOnlineInput()" style="padding:8px 12px;border:none;border-radius:8px;background:#38bdf8;color:#0f172a;font-weight:700;font-size:13px;">Cari</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="onlineCustomUrl" type="text" placeholder="Atau tempel link MP3/Stream https://..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:12px;" />
+          <button type="button" onclick="playCustomStreamUrl()" style="padding:8px 10px;border:none;border-radius:8px;background:#22c55e;color:#0f172a;font-weight:700;font-size:12px;">▶ Putar</button>
+        </div>
+        <div id="onlineStatus" style="font-size:12px;color:#94a3b8;margin-bottom:6px;">Pilih kategori atau cari musik online di atas.</div>
+        <div id="onlineResults" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <input id="musicSearch" type="text" placeholder="Cari judul lagu..." oninput="renderPlaylist()" />
     <div id="playlistWrap" class="playlist"></div>
     <audio id="audioEl" preload="metadata"></audio>
   </section>
@@ -678,6 +701,102 @@
       trackSafeAction();
     }
     renderNotes();
+  
+    const RADIO_HOSTS = [
+      "https://de1.api.radio-browser.info",
+      "https://nl1.api.radio-browser.info",
+      "https://at1.api.radio-browser.info"
+    ];
+    let onlineActionCount = 0;
+
+    async function fetchRadioStations(params) {
+      for (const host of RADIO_HOSTS) {
+        try {
+          const url = host + "/json/stations/search?" + params + "&limit=18&hidebroken=true&order=votes&reverse=true";
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+        } catch (e) {}
+      }
+      throw new Error("Tidak dapat menghubungi server musik online.");
+    }
+
+    async function loadOnlineMusic(mode, val, label) {
+      const stEl = document.getElementById("onlineStatus");
+      const resEl = document.getElementById("onlineResults");
+      stEl.textContent = "Memuat daftar musik " + label + "...";
+      resEl.innerHTML = "";
+      try {
+        let q = "";
+        if (mode === "country") q = "countrycode=" + encodeURIComponent(val);
+        else if (mode === "tag") q = "tag=" + encodeURIComponent(val);
+        else q = "name=" + encodeURIComponent(val);
+
+        let list = await fetchRadioStations(q);
+        // Prioritaskan stream HTTPS agar lancar di Android WebView
+        list = list.filter(x => x.url_resolved && x.url_resolved.startsWith("https://"));
+        if (!list.length) {
+          stEl.textContent = "Tidak ditemukan stream HTTPS aktif untuk '" + label + "'. Coba kata kunci lain.";
+          return;
+        }
+        stEl.textContent = "Ditemukan " + list.length + " stasiun online (" + label + "):";
+        list.slice(0, 12).forEach(st => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:8px;background:#1e293b;";
+          const info = document.createElement("div");
+          info.style.cssText = "flex:1;min-width:0;";
+          const nm = document.createElement("div");
+          nm.style.cssText = "font-size:13px;font-weight:600;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+          nm.textContent = st.name || "Radio Online";
+          const sub = document.createElement("div");
+          sub.style.cssText = "font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+          sub.textContent = (st.countrycode || "-") + " • " + (st.tags || "musik").split(",").slice(0,2).join(", ");
+          info.appendChild(nm);
+          info.appendChild(sub);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "▶ Putar";
+          btn.style.cssText = "padding:6px 10px;border:none;border-radius:6px;background:#38bdf8;color:#0f172a;font-weight:700;font-size:12px;flex-shrink:0;";
+          btn.onclick = () => addAndPlayOnline(st.name || "Musik Online", st.url_resolved);
+
+          row.appendChild(info);
+          row.appendChild(btn);
+          resEl.appendChild(row);
+        });
+      } catch (err) {
+        stEl.textContent = "Gagal memuat: cek koneksi internet HP kamu.";
+      }
+    }
+
+    function searchOnlineInput() {
+      const q = (document.getElementById("onlineQuery").value || "").trim();
+      if (!q) return;
+      loadOnlineMusic("name", q, q);
+    }
+
+    function playCustomStreamUrl() {
+      const u = (document.getElementById("onlineCustomUrl").value || "").trim();
+      if (!u.startsWith("http")) {
+        document.getElementById("onlineStatus").textContent = "Masukkan URL valid diawali https:// atau http://";
+        return;
+      }
+      addAndPlayOnline("Stream Online", u);
+    }
+
+    function addAndPlayOnline(name, url) {
+      let idx = playlist.findIndex(t => t.url === url);
+      if (idx === -1) {
+        playlist.push({ name: "🌐 " + name, url: url });
+        idx = playlist.length - 1;
+        if (typeof renderPlaylist === "function") renderPlaylist();
+      }
+      playIndex(idx);
+      onlineActionCount++;
+      if (onlineActionCount % 3 === 0 && window.AdMobApp && typeof window.AdMobApp.tampilkanInterstitialJeda === "function") {
+        window.AdMobApp.tampilkanInterstitialJeda();
+      }
+    }
+
   </script>
 </body>
 </html>
